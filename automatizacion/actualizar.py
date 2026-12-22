@@ -85,7 +85,7 @@ def descargar(hasta, archivos=None, modo="completo"):
         filas = list(ws.iter_rows(values_only=True))
         cat = [dict(zip([str(h or "") for h in filas[0]], f)) for f in filas[1:]]
         cortados = csvf("cortados.csv") if os.path.exists(os.path.join(archivos, "cortados.csv")) else []
-        desp = csvf("despachados.csv") if modo == "completo" else None
+        desp = csvf("despachados.csv")
         return csvf("pedidos.csv"), desp, cortados, csvf("inventario.csv"), cat
 
     from .wms import WMS
@@ -105,11 +105,11 @@ def descargar(hasta, archivos=None, modo="completo"):
     log("pedidos:", len(pedidos))
     cortados = w.cortados("createDate", ini_ped, ahora_wms)
     log("cortados (cancelados):", len(cortados))
-    despachados = None
-    if modo == "completo":
-        despachados = w.pedidos(C.ESTADO_DESPACHADO, "shipTime", wms(datetime.combine(C.INICIO_HISTORICO, time(0))),
-                                ahora_wms)
-        log("despachados:", len(despachados))
+    # Despachos reales (histórico completo) en las dos corridas: así "órdenes despachadas" de hoy
+    # son envíos reales y no pedidos surtidos.
+    despachados = w.pedidos(C.ESTADO_DESPACHADO, "shipTime", wms(datetime.combine(C.INICIO_HISTORICO, time(0))),
+                            ahora_wms)
+    log("despachados:", len(despachados))
     if despachados:
         cols = [k for k in despachados[0] if "seguimiento" in k.lower()]
         con_guia = {k: sum(1 for p in despachados if (p.get(k) or "").strip()) for k in cols}
@@ -287,7 +287,8 @@ def main(argv=None):
     HIST = ["hist_dia", "hist_semana", "hist_semana_mes", "hist_estado", "hist_hora", "hist_paq", "hist_paq_dia",
             "hist_canal"]
     if despachados is not None:
-        H = B.tablas_historico(despachados, hasta)
+        # en la corrida rápida el histórico llega hasta hoy (envíos reales del día en curso)
+        H = B.tablas_historico(despachados, hoy_mx if modo == "rapido" else hasta)
         for n in HIST:
             final[n] = H[n]
         final["hist_mes"] = H["hist_mes_detalle"]

@@ -1,16 +1,16 @@
 {
- "generado": "2026-12-27 12:37:15",
+ "generado": "2026-12-28 17:33:36",
  "modo": "completo",
- "hasta": "2026-12-26",
- "commit": "06759156cb51b5b779c9fd75d20e134743d8a915",
+ "hasta": "2026-12-27",
+ "commit": "bdb80b38537f09d42a84ca9e767a26e12778ef6b",
  "etapas": {
   "descarga": {
    "ok": true,
-   "pedidos": 2919,
+   "pedidos": 3031,
    "cancelados": 0,
-   "inventario": 110,
-   "catalogo": 149,
-   "despachados": 5033
+   "inventario": 111,
+   "catalogo": 150,
+   "despachados": 5260
   },
   "procesamiento": {
    "ok": true,
@@ -110,5 +110,5 @@
    ]
   }
  },
- "huella_datos": "2f62dc1963eb29c96d8f4b66bac8933a9ef4330ff7c04c21124525f429a6d7d2"
+ "huella_datos": "a15ab55d9d92e41a2ed313bd2c447eb5b1f655315af7387b408e4e340b0473b0"
 }
